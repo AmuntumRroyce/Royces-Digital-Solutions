@@ -18,7 +18,7 @@ export const ServicesPage = ({ setRoute }) => {
         'SSR & Static Site Generation with Next.js 15 / Astro',
         'Headless CMS (Sanity, Strapi, Contentful) integration',
         'Framer Motion smooth scroll & interactive 3D interactions',
-        'Full internationalization (i18n) & enterprise technical SEO',
+        'Multi-language support (English and French) and search-engine setup',
         'Automated CI/CD deployment pipelines on Vercel Edge',
       ],
       stack: ['Next.js', 'React 19', 'Tailwind CSS', 'TypeScript', 'Vercel'],
@@ -45,7 +45,7 @@ export const ServicesPage = ({ setRoute }) => {
       title: 'Web Applications & SaaS',
       icon: Code,
       color: 'text-purple-500',
-      badge: 'Enterprise Architecture',
+      badge: 'Popular',
       timeline: '6 - 12 Weeks',
       summary: 'Full-stack SaaS platforms, multi-tenant B2B portals, and complex operational dashboards equipped with real-time WebSockets and Stripe billing engines.',
       deliverables: [
@@ -67,7 +67,7 @@ export const ServicesPage = ({ setRoute }) => {
       summary: 'Comprehensive visual identity systems from logo suites and color harmonies to complete Figma design token libraries tailored for seamless developer handoff.',
       deliverables: [
         'Primary, secondary, and responsive icon vector logo suite',
-        'Comprehensive 80+ page brand guidelines documentation',
+        'Simple brand guide with your colours, fonts and logo rules',
         'Custom typography pairing & licensed web font packages',
         'Production-ready Figma token system (Colors, Spacing, Grids)',
         '3D brand assets & motion graphics templates',
@@ -98,10 +98,10 @@ export const ServicesPage = ({ setRoute }) => {
       color: 'text-sky-500',
       badge: 'High Reliability',
       timeline: '3 - 6 Weeks',
-      summary: 'Resilient, self-healing cloud infrastructure configured through code with automated zero-downtime deployments, SOC2 compliance, and 24/7 telemetry.',
+      summary: 'Resilient, self-healing cloud infrastructure configured through code with automatic backups, safe updates and monitoring so your site stays online.',
       deliverables: [
         'Infrastructure as Code (IaC) via Terraform & OpenTofu',
-        'Kubernetes container orchestration on GCP and AWS',
+        'Reliable hosting on Google Cloud and other trusted platforms',
         'Zero-trust security policies and IAM hardening',
         'Automated blue-green and canary deployment pipelines',
         'Real-time metrics, tracing, and alerts with Datadog & Prometheus',
@@ -122,7 +122,7 @@ export const ServicesPage = ({ setRoute }) => {
           Comprehensive Digital Engineering.
         </h1>
         <p className="mt-6 text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-          From early-stage MVPs to global enterprise infrastructure, our six pillars deliver uncompromising quality at every layer of the digital stack.
+          From a first website to a full business platform, our six services cover everything your business needs to grow online.
         </p>
       </div>
 

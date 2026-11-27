@@ -1,48 +1,34 @@
 /**
- * Lead Data Model & Schema Validator
+ * Lead (project enquiry) model and validation.
  */
+import { clean, EMAIL_RE } from '../utils.js';
+
+export const SERVICES = ['Website Development', 'Mobile Apps', 'Web Applications', 'Branding & Logo Design', 'Automation', 'Cloud Solutions'];
+export const BUDGETS = ['Under 100,000 FCFA', '100,000 - 300,000 FCFA', '300,000 - 800,000 FCFA', '800,000+ FCFA', 'Not sure yet'];
+export const LEAD_STATUSES = ['new', 'contacted', 'proposal_sent', 'in_progress', 'won', 'lost'];
 
 export class Lead {
-  constructor({ fullName, workEmail, company, services, budget, message, status = 'new' }) {
-    this.fullName = fullName?.trim();
-    this.workEmail = workEmail?.trim().toLowerCase();
-    this.company = company?.trim() || 'Undisclosed';
-    this.services = Array.isArray(services) ? services : [services];
-    this.budget = budget || '$25k - $50k';
-    this.message = message?.trim() || '';
-    this.status = status; // 'new' | 'contacted' | 'proposal_sent' | 'contract_signed'
-    this.createdAt = new Date().toISOString();
+  constructor(body = {}) {
+    this.fullName = clean(body.fullName, 100);
+    this.workEmail = clean(body.workEmail, 200).toLowerCase();
+    this.phone = clean(body.phone, 30);
+    this.company = clean(body.company, 120) || '';
+    this.services = (Array.isArray(body.services) ? body.services : [body.services]).filter((s) => SERVICES.includes(s));
+    this.budget = BUDGETS.includes(body.budget) ? body.budget : 'Not sure yet';
+    this.message = clean(body.message, 3000);
+    this.status = 'new'; // clients can never set their own status
   }
 
-  // Validate required fields
   validate() {
     const errors = [];
-    if (!this.fullName || this.fullName.length < 2) {
-      errors.push('Full name must be at least 2 characters long.');
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!this.workEmail || !emailRegex.test(this.workEmail)) {
-      errors.push('A valid work email address is required.');
-    }
-    if (!this.services || this.services.length === 0) {
-      errors.push('At least one service capability must be selected.');
-    }
-    return {
-      isValid: errors.length === 0,
-      errors,
-    };
+    if (this.fullName.length < 2) errors.push('Please enter your full name.');
+    if (!EMAIL_RE.test(this.workEmail)) errors.push('Please enter a valid email address.');
+    if (this.services.length === 0) errors.push('Please select at least one service.');
+    return { isValid: errors.length === 0, errors };
   }
 
   toFirestore() {
-    return {
-      fullName: this.fullName,
-      workEmail: this.workEmail,
-      company: this.company,
-      services: this.services,
-      budget: this.budget,
-      message: this.message,
-      status: this.status,
-      createdAt: this.createdAt,
-    };
+    const { fullName, workEmail, phone, company, services, budget, message, status } = this;
+    return { fullName, workEmail, phone, company, services, budget, message, status };
   }
 }

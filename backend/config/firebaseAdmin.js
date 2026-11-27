@@ -1,47 +1,31 @@
 /**
- * Firebase Admin SDK Initialization
- * Project: Royces-Digital-Solutions
- * Account: amuntumroyce@gmail.com
+ * Firebase Admin SDK initialisation.
+ * If no service-account credentials are set, the backend runs in DEV MODE with an
+ * in-memory store (data is lost on restart). It never silently pretends to save to Firestore.
  */
-
 import admin from 'firebase-admin';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-let db;
+const hasCreds = Boolean(
+  process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY
+);
 
-try {
-  if (process.env.FIREBASE_PRIVATE_KEY && process.env.FIREBASE_CLIENT_EMAIL) {
-    admin.initializeApp({
-      credential: admin.credential.cert({
-        projectId: process.env.FIREBASE_PROJECT_ID || 'Royces-Digital-Solutions',
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL || 'amuntumroyce@gmail.com',
-        privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-      }),
-    });
-    console.log('✅ Firebase Admin SDK initialized successfully with service account.');
-  } else {
-    // Attempt default application credentials
-    admin.initializeApp({
-      projectId: process.env.FIREBASE_PROJECT_ID || 'Royces-Digital-Solutions',
-    });
-    console.log('ℹ️ Firebase Admin SDK initialized for project Royces-Digital-Solutions.');
-  }
+let db = null;
+if (hasCreds) {
+  admin.initializeApp({
+    credential: admin.credential.cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+    }),
+  });
   db = admin.firestore();
-} catch (error) {
-  console.warn('⚠️ Firebase Admin operating with local mock fallback:', error.message);
-  // Provide mock db interface so backend runs cleanly even before service account JSON is uploaded
-  db = {
-    collection: (name) => ({
-      add: async (data) => ({ id: `doc-${Date.now()}` }),
-      get: async () => ({ docs: [] }),
-      doc: (id) => ({
-        get: async () => ({ exists: false, data: () => null }),
-        update: async () => {},
-      })
-    })
-  };
+  console.log('✅ Firebase Admin connected: data is saved to Firestore.');
+} else {
+  console.warn('⚠️  DEV MODE: Firebase credentials not set. Using an in-memory store (data resets on restart).');
 }
 
+export const firebaseEnabled = hasCreds;
 export { admin, db };

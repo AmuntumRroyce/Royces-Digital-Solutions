@@ -1,90 +1,52 @@
-import { db } from '../config/firebaseAdmin.js';
-import { Lead } from '../models/Lead.js';
-import { handleInboundLeadEmails } from '../services/emailService.js';
+import { Lead, LEAD_STATUSES } from '../models/Lead.js';
+import * as store from '../services/store.js';
+import { sendMail } from '../services/mailer.js';
+import { business } from '../config/business.js';
+import { leadReceivedToUser, leadAlertToCompany } from '../emails/templates.js';
 
-/**
- * Handle new lead generation from website contact form
- * POST /api/leads
- */
+/** POST /api/leads  (public) */
 export const createLead = async (req, res) => {
   try {
+    if (req.body?.website) return res.status(201).json({ success: true }); // honeypot: bots get a fake success
     const lead = new Lead(req.body);
-    const validation = lead.validate();
+    const v = lead.validate();
+    if (!v.isValid) return res.status(400).json({ success: false, error: 'Validation Error', details: v.errors });
 
-    if (!validation.isValid) {
-      return res.status(400).json({
-        success: false,
-        error: 'Validation Error',
-        details: validation.errors,
-      });
-    }
+    const saved = await store.create('leads', lead.toFirestore());
+    console.log(`[Lead] ${saved.id} ${lead.fullName}`);
 
-    // 1. Save to Cloud Firestore
-    let docId = `lead-${Date.now()}`;
-    try {
-      const docRef = await db.collection('leads').add(lead.toFirestore());
-      docId = docRef.id;
-      console.log(`[Firestore Lead Created] ID: ${docId} - ${lead.fullName} (${lead.company})`);
-    } catch (dbErr) {
-      console.warn('⚠️ Firestore save skipped or local mock used:', dbErr.message);
-    }
-
-    // 2. Automatically dispatch emails:
-    // - Confirmation to client with Amuntum Royce Afegnui's signature
-    // - Alert notification to amuntumroyce@gmail.com
-    try {
-      await handleInboundLeadEmails(lead);
-    } catch (emailErr) {
-      console.error('Email notification dispatch error:', emailErr.message);
-      return res.status(502).json({
-        success: false,
-        leadReceived: true,
-        error: 'Email Delivery Failed',
-        message: 'Your inquiry was received, but we could not send the email notifications. Please contact us directly if you need confirmation.',
-      });
-    }
+    const [toUser, toCompany] = await Promise.all([
+      sendMail({ to: lead.workEmail, ...leadReceivedToUser(lead) }),
+      sendMail({ to: business.companyEmail, replyTo: lead.workEmail, ...leadAlertToCompany(lead) }),
+    ]);
 
     return res.status(201).json({
       success: true,
-      message: 'Inquiry received and email notifications accepted for delivery.',
-      leadId: docId,
-      data: lead,
+      leadId: saved.id,
+      message: 'Request received.',
+      emails: { confirmationSent: toUser.sent, companyNotified: toCompany.sent },
     });
   } catch (error) {
-    console.error('Error handling lead creation:', error);
-    return res.status(500).json({
-      success: false,
-      error: 'Failed to record lead in database',
-      message: error.message,
-    });
+    console.error('createLead failed:', error);
+    return res.status(500).json({ success: false, error: 'We could not save your request. Please try again.' });
   }
 };
 
-/**
- * Retrieve all leads for Admin Dashboard
- * GET /api/leads
- */
+/** GET /api/leads and GET /api/admin/leads  (admin) */
 export const getAllLeads = async (req, res) => {
   try {
-    const snapshot = await db.collection('leads').get();
-    
-    if (snapshot.docs && snapshot.docs.length > 0) {
-      const leads = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      return res.status(200).json(leads);
-    }
-
-    // Return realistic Cameroon & Global leads if database is fresh
-    return res.status(200).json([
-      { id: 'LD-201', name: 'Nkemasong Brenda', company: 'Limbe Agro Ventures', email: 'brenda@limbeagro.cm', service: 'Web Applications & MoMo', budget: '450k - 850k FCFA', status: 'Proposal Sent', date: 'Just now' },
-      { id: 'LD-202', name: 'Fru Emmanuel', company: 'Grassfield Logistics', email: 'fru@grassfield.cm', service: 'Mobile Apps (iOS/Android)', budget: '1.2M - 2.5M FCFA', status: 'Intro Call Booked', date: '2 hours ago' },
-      { id: 'LD-203', name: 'Tchouassi Alain', company: 'Douala FinTech Hub', email: 'alain@doualafin.cm', service: 'Cloud Solutions & DevOps', budget: '2.5M+ FCFA', status: 'New Inquiry', date: 'Yesterday' },
-      { id: 'LD-204', name: 'Alexander Wright', company: 'Apex Global UK', email: 'a.wright@apexbio.io', service: 'Website Development', budget: '250k - 500k FCFA ($500)', status: 'Contract Signed', date: '3 days ago' },
-    ]);
+    res.json(await store.list('leads', { limit: 500 }));
   } catch (error) {
-    console.error('Error retrieving leads:', error);
-    return res.status(500).json({ error: 'Failed to fetch leads' });
+    console.error('getAllLeads failed:', error);
+    res.status(500).json({ error: 'Failed to fetch leads' });
   }
+};
+
+/** PATCH /api/admin/leads/:id  { status }  (admin) */
+export const updateLeadStatus = async (req, res) => {
+  const { status } = req.body || {};
+  if (!LEAD_STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid status.' });
+  const updated = await store.update('leads', req.params.id, { status });
+  if (!updated) return res.status(404).json({ error: 'Lead not found.' });
+  res.json(updated);
 };

@@ -1,95 +1,44 @@
 /**
- * Centralized API service for communicating with the Node.js / Express backend
- * or directly with Firebase when serverless.
+ * Client for the Express backend (/api/*).
+ * No fake fallbacks: if the server is unreachable we say so, so nobody believes a message was sent when it was not.
  */
+import { auth } from './firebase';
 
-const API_BASE = `${(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')}/api`;
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+async function request(path, { method = 'GET', body, admin = false } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (admin && auth?.currentUser) headers.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error('Cannot reach the server. Please check your internet connection and try again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.details?.join(' ') || data.error || 'Something went wrong. Please try again.');
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
 
 export const api = {
-  // Wait for the backend response so the form can report the actual submission result.
-  submitLead: async (leadData) => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+  // Public
+  submitLead: (lead) => request('/leads', { method: 'POST', body: lead }),
+  getAvailability: (date) => request(`/bookings/availability${date ? `?date=${date}` : ''}`),
+  bookCall: (booking) => request('/bookings', { method: 'POST', body: booking }),
+  submitReview: (review) => request('/reviews', { method: 'POST', body: review }),
+  getReviews: () => request('/reviews'),
 
-    try {
-      const res = await fetch(`${API_BASE}/leads`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(leadData),
-        signal: controller.signal,
-      });
-
-      let result;
-      try {
-        result = await res.json();
-      } catch {
-        throw new Error('The inquiry server returned an invalid response. Check the backend URL configuration.');
-      }
-      if (!res.ok) {
-        const error = new Error(result.message || result.error || `Request failed (${res.status})`);
-        error.leadReceived = result.leadReceived === true;
-        throw error;
-      }
-
-      return result;
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        throw new Error('The server took too long to respond. Please try again.');
-      }
-      throw err;
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  },
-
-  // Fetch admin stats for Dashboard
-  getAdminStats: async () => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1500);
-
-    try {
-      const res = await fetch(`${API_BASE}/admin/stats`, { signal: controller.signal });
-      clearTimeout(timeoutId);
-      if (!res.ok) throw new Error('API offline');
-      return await res.json();
-    } catch (err) {
-      clearTimeout(timeoutId);
-      return {
-        pipelineValue: '18,500,000 FCFA',
-        pipelineGrowth: '+24.5%',
-        activeLeadsCount: 16,
-        activeProjectsCount: 8,
-        realizedRevenue: '6,200,000 FCFA',
-        targetRevenue: '10,000,000 FCFA',
-      };
-    }
-  },
-
-  // Fetch leads pipeline for Dashboard Kanban / Table
-  getLeads: async () => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1500);
-
-    try {
-      const res = await fetch(`${API_BASE}/leads`, { signal: controller.signal });
-      clearTimeout(timeoutId);
-      if (!res.ok) throw new Error('API offline');
-      return await res.json();
-    } catch (err) {
-      clearTimeout(timeoutId);
-      
-      // Check cached leads first
-      try {
-        const cached = JSON.parse(localStorage.getItem('royce_cached_leads') || '[]');
-        if (cached.length > 0) return cached;
-      } catch (e) {}
-
-      return [
-        { id: 'LD-201', name: 'Nkemasong Brenda', company: 'Limbe Agro Ventures', email: 'brenda@limbeagro.cm', service: 'Web Applications & MoMo', budget: '450k - 850k FCFA', status: 'Proposal Sent', date: 'Just now' },
-        { id: 'LD-202', name: 'Fru Emmanuel', company: 'Grassfield Logistics', email: 'fru@grassfield.cm', service: 'Mobile Apps (iOS/Android)', budget: '1.2M - 2.5M FCFA', status: 'Intro Call Booked', date: '2 hours ago' },
-        { id: 'LD-203', name: 'Tchouassi Alain', company: 'Douala FinTech Hub', email: 'alain@doualafin.cm', service: 'Cloud Solutions & DevOps', budget: '2.5M+ FCFA', status: 'New Inquiry', date: 'Yesterday' },
-        { id: 'LD-204', name: 'Alexander Wright', company: 'Apex Global UK', email: 'a.wright@apexbio.io', service: 'Website Development', budget: '250k - 500k FCFA ($500)', status: 'Contract Signed', date: '3 days ago' },
-      ];
-    }
-  }
+  // Admin (needs a signed-in admin)
+  testEmail: () => request('/admin/test-email', { method: 'POST', admin: true }),
+  getAdminStats: () => request('/admin/stats', { admin: true }),
+  getLeads: () => request('/admin/leads', { admin: true }),
+  setLeadStatus: (id, status) => request(`/admin/leads/${id}`, { method: 'PATCH', body: { status }, admin: true }),
+  getBookings: () => request('/admin/bookings', { admin: true }),
+  setBookingStatus: (id, status) => request(`/admin/bookings/${id}`, { method: 'PATCH', body: { status }, admin: true }),
+  getAdminReviews: () => request('/admin/reviews', { admin: true }),
+  setReviewStatus: (id, status) => request(`/admin/reviews/${id}`, { method: 'PATCH', body: { status }, admin: true }),
 };

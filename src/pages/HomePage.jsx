@@ -1,40 +1,58 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
 import { GlassCard } from '../components/GlassCard';
-import { ArrowRight, Play, Sparkles, CheckCircle2, Cpu, Globe, Smartphone, Layers, ShieldCheck, Zap, TrendingUp, Star, MapPin } from 'lucide-react';
+import { ArrowRight, Play, Sparkles, CheckCircle2, Cpu, Globe, Smartphone, Layers, ShieldCheck, Zap, TrendingUp, Star } from 'lucide-react';
 
 export const HomePage = ({ setRoute }) => {
+  const [topReview, setTopReview] = useState(null);
+  useEffect(() => {
+    api.getReviews().then((r) => setTopReview(r.sort((a, b) => b.rating - a.rating)[0] || null)).catch(() => {});
+  }, []);
+
   const technologies = [
-    { name: 'React 19 / Next.js', tag: 'Web Engine', latency: 'Sub-second' },
-    { name: 'Flutter & Dart', tag: 'Mobile App', latency: '60fps Native' },
-    { name: 'MTN & Orange Money', tag: 'Payments', latency: 'Instant MoMo API' },
-    { name: 'Firebase & PostgreSQL', tag: 'Cloud DB', latency: 'Royces-Digital-Solutions' },
-    { name: 'Node.js & Python', tag: 'Backend API', latency: '12ms Response' },
-    { name: 'AI Workflows & LLMs', tag: 'Automation', latency: 'Intelligent CRM' },
+    { name: 'React 19 / Next.js', tag: 'Frontend', latency: 'Fast websites' },
+    { name: 'Flutter & Swift', tag: 'Mobile', latency: 'Smooth apps' },
+    { name: 'Node.js & Go', tag: 'Cloud API', latency: 'Reliable servers' },
+    { name: 'Firebase & PostgreSQL', tag: 'Database', latency: 'Secure & reliable' },
+    { name: 'PyTorch & Gemini AI', tag: 'AI & Automations', latency: 'Smart automation' },
+    { name: 'Docker & Kubernetes', tag: 'DevOps', latency: 'Safe launches' },
   ];
 
   const featuredProjects = [
     {
-      title: 'Grassfield Agri-Logistics Platform',
-      category: 'Web Application & MoMo',
-      impact: '4x Supply Chain Turnaround',
-      desc: 'Digital marketplace connecting agricultural producers in North West & West Cameroon to wholesalers, featuring automated MTN MoMo and Orange Money escrow checkout.',
-      tags: ['Next.js', 'Firebase', 'MTN MoMo API', 'Tailwind'],
+        "title": "Online Store for a Fashion Boutique",
+        "category": "Web Applications",
+        "impact": "Sell online, 24 hours a day",
+        "desc": "A shop with a product catalogue, shopping cart, orders sent straight to WhatsApp, and Mobile Money payment.",
+        "tags": [
+            "React",
+            "Firebase",
+            "Mobile Money"
+        ]
     },
     {
-      title: 'Aura Medical Triage Mobile App',
-      category: 'Mobile App (Flutter)',
-      impact: '68% Faster Consultation Prep',
-      desc: 'Bilingual diagnostic assistant engineered for clinics and hospitals across Central Africa, equipped with offline patient syncing and SMS notifications.',
-      tags: ['Flutter', 'Node.js', 'Firebase', 'Dart'],
+        "title": "School Website and Parent Portal",
+        "category": "Web Applications",
+        "impact": "Information in one place",
+        "desc": "A school website with news, admissions, a results portal for parents and a contact form.",
+        "tags": [
+            "React",
+            "Firebase Auth",
+            "Firestore"
+        ]
     },
     {
-      title: 'Kinetix Global Brand & Web Portal',
-      category: 'Flagship Web & Branding',
-      impact: '+$14M Capital Raised',
-      desc: 'High-performance interactive portal with custom 3D web graphics, Apple-grade design tokens, and international multi-currency billing.',
-      tags: ['React', 'Framer Motion', 'Tailwind', 'Stripe'],
-    },
-  ];
+        "title": "WhatsApp Order and Invoice Automation",
+        "category": "AI & Automation",
+        "impact": "Save hours of manual work",
+        "desc": "Automatic replies, order tracking and invoices for businesses that sell mainly through WhatsApp.",
+        "tags": [
+            "Automation",
+            "WhatsApp Business",
+            "Google Sheets"
+        ]
+    }
+];
 
   return (
     <div className="space-y-24 sm:space-y-32">
@@ -50,7 +68,7 @@ export const HomePage = ({ setRoute }) => {
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 backdrop-blur-md mb-8 shadow-sm">
             <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse" />
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Modern Digital Agency • Bamenda, Cameroon & Worldwide
+              Digital Agency in Bamenda, Cameroon
             </span>
             <Sparkles className="w-3.5 h-3.5 text-primary dark:text-accent" />
           </div>
@@ -68,10 +86,6 @@ export const HomePage = ({ setRoute }) => {
             Websites, Applications, Branding, Automation, and AI Solutions for Businesses Ready to Grow.
           </p>
 
-          <p className="mt-3 text-xs sm:text-sm font-medium text-primary dark:text-accent-glow">
-            Directly Engineered & Supervised by Amuntum Royce Afegnui
-          </p>
-
           {/* Action Buttons */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
@@ -82,24 +96,25 @@ export const HomePage = ({ setRoute }) => {
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
-              onClick={() => setRoute('pricing')}
+              onClick={() => setRoute('portfolio')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium text-base border border-slate-200 dark:border-white/10 backdrop-blur-md transition-all"
             >
               <Play className="w-4 h-4 fill-current text-accent" />
-              <span>Review Honest Pricing</span>
+              <span>Explore Portfolio</span>
             </button>
           </div>
 
           {/* Trust Badges */}
           <div className="mt-14 pt-8 border-t border-slate-200 dark:border-white/5 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-1.5">
-              <span className="text-amber-400">★★★★★</span>
-              <span className="text-slate-800 dark:text-slate-200 font-semibold">5.0 Star Feedback</span>
+              
+              <span className="text-slate-800 dark:text-slate-200 font-semibold">Fair prices in FCFA</span>
+              <span>pay by Mobile Money</span>
             </div>
             <span>•</span>
-            <div>MTN MoMo & Orange Money Integrated</div>
+            <div>Free consultation call, 8 PM to 1 AM</div>
             <span>•</span>
-            <div>Guaranteed Sub-Second Performance</div>
+            <div>Reply within 24 hours</div>
           </div>
 
         </div>
@@ -113,7 +128,7 @@ export const HomePage = ({ setRoute }) => {
               Capabilities & Offerings
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Engineered for Cameroon, Built for the World
+              Crafted for Scalability, Speed & Impact
             </h2>
           </div>
           <button
@@ -131,15 +146,15 @@ export const HomePage = ({ setRoute }) => {
               <Globe className="w-6 h-6" />
             </div>
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-              High-Speed Web Applications & E-Commerce
+              Web & Cloud Applications
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-              Modern websites, dynamic client portals, and e-commerce stores with automated Mobile Money (MTN MoMo & Orange Money) and international card checkout.
+              Business websites, online stores, dashboards and custom web apps, built with modern tools to be fast and easy to use on any phone.
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Next.js 15</span>
-              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">MTN MoMo API</span>
-              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Firebase Database</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">TypeScript</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Firebase / Supabase</span>
             </div>
           </GlassCard>
 
@@ -151,11 +166,11 @@ export const HomePage = ({ setRoute }) => {
               Mobile App Development
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-              Fluid, 60fps native iOS and Android apps powered by Flutter with offline caching and SMS/Push notifications.
+              Fluid, 60fps native iOS and Android apps powered by Flutter and Swift with offline-first synchronization.
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Flutter</span>
-              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Android & iOS</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Swift / Kotlin</span>
             </div>
           </GlassCard>
 
@@ -167,11 +182,11 @@ export const HomePage = ({ setRoute }) => {
               Automation & AI Workflows
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-              Custom AI chatbots, automated inventory updates, invoice parsers, and WhatsApp client follow-ups that save hundreds of manual hours.
+              Autonomous agents, CRM pipelines, and generative workflows that replace hundreds of repetitive manual hours.
             </p>
             <div className="flex flex-wrap gap-2">
-              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Gemini AI</span>
-              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">WhatsApp Automation</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">LangChain</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Gemini API</span>
             </div>
           </GlassCard>
 
@@ -180,14 +195,15 @@ export const HomePage = ({ setRoute }) => {
               <Layers className="w-6 h-6" />
             </div>
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-              Branding Systems & Logo Identity
+              Branding Systems & Cloud Architecture
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-              Complete visual identity packages: vector logos, business cards, letterheads, social media kits, and brand guidelines ready for commercial registration.
+              From seed-to-scale identity guidelines and design systems to multi-region Terraform cloud infrastructure with automatic scaling.
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Figma Tokens</span>
-              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Vector Logo Suite</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">AWS / GCP</span>
+              <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Terraform</span>
             </div>
           </GlassCard>
         </div>
@@ -197,10 +213,10 @@ export const HomePage = ({ setRoute }) => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-xs font-bold uppercase tracking-widest text-accent block mb-2">
-            Selected Works
+            Sample Projects
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-            High Impact Delivered In Production
+            Ideas We Can Build For Your Business
           </h2>
         </div>
 
@@ -236,7 +252,7 @@ export const HomePage = ({ setRoute }) => {
                   onClick={() => setRoute('portfolio')}
                   className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-primary text-slate-800 dark:text-slate-200 text-xs font-semibold hover:text-primary transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <span>Read Case Study</span>
+                  <span>See what is included</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -249,10 +265,10 @@ export const HomePage = ({ setRoute }) => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <GlassCard className="text-center py-12">
           <span className="text-xs font-bold uppercase tracking-widest text-primary block mb-2">
-            The Royce Technology Stack
+            The Royce Engineering Stack
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-8">
-            Engineered with Fast, Modern & Stable Frameworks
+            Engineered with Modern, Battle-Tested Frameworks
           </h2>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -276,14 +292,37 @@ export const HomePage = ({ setRoute }) => {
         </GlassCard>
       </section>
 
-      {/* 5. CALL TO ACTION */}
+      {/* 5. TESTIMONIALS CALLOUT */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center mx-auto mb-6">
+          <Star className="w-7 h-7 text-amber-400 fill-amber-400" />
+        </div>
+        {topReview ? (
+          <>
+            <blockquote className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-snug">
+              “{topReview.comment}”
+            </blockquote>
+            <div className="mt-6">
+              <p className="font-bold text-slate-900 dark:text-white">{topReview.name}</p>
+              {topReview.role && <p className="text-xs text-slate-500 dark:text-slate-400">{topReview.role}</p>}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-snug">Worked with us? Tell others about it.</h2>
+            <button onClick={() => setRoute('testimonials')} className="mt-6 px-6 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover">Leave a review</button>
+          </>
+        )}
+      </section>
+
+      {/* 6. CALL TO ACTION */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
         <div className="relative rounded-3xl p-10 sm:p-16 overflow-hidden bg-gradient-to-r from-primary to-accent text-white text-center shadow-2xl">
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto leading-tight">
-            Ready to Build Your Project with Amuntum Royce?
+            Ready to Grow Your Business Online?
           </h2>
           <p className="mt-4 text-white/90 text-base sm:text-lg max-w-xl mx-auto">
-            Book an initial consultation or submit your project brief. We provide clear deliverables and pricing in FCFA or USD within 24 hours.
+            Book a free call any evening from 8 PM to 1 AM, or send a message. You get a clear plan and price within 24 hours.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
@@ -296,7 +335,7 @@ export const HomePage = ({ setRoute }) => {
               onClick={() => setRoute('pricing')}
               className="w-full sm:w-auto px-7 py-4 rounded-xl bg-white/20 backdrop-blur-md text-white font-semibold text-sm hover:bg-white/30 transition-all border border-white/20"
             >
-              Review Packages & Pricing
+              See Pricing
             </button>
           </div>
         </div>

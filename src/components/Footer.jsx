@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Github, Twitter, Linkedin, Heart, Shield, MapPin, Mail, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUpRight, Github, Twitter, Linkedin, Heart, Shield } from 'lucide-react';
 
 export const Footer = ({ setRoute }) => {
   return (
@@ -20,12 +20,12 @@ export const Footer = ({ setRoute }) => {
               </span>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
-              Founded & led by <strong>Amuntum Royce Afegnui</strong>. Engineering modern high-speed websites, mobile apps, and automated digital systems for businesses across Cameroon and worldwide.
+              Websites, mobile apps, branding, automation and cloud solutions for businesses in Cameroon, across Africa and worldwide. Founded by Amuntum Royce Afegnui in Bamenda.
             </p>
             <div className="flex items-center gap-2 pt-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                All Systems Operational • Direct Architecture from Bamenda, Cameroon
+                Based in Bamenda, Cameroon
               </span>
             </div>
           </div>
@@ -37,9 +37,9 @@ export const Footer = ({ setRoute }) => {
             </h4>
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li><button onClick={() => setRoute('home')} className="hover:text-primary transition-colors">Home</button></li>
-              <li><button onClick={() => setRoute('about')} className="hover:text-primary transition-colors">About Amuntum Royce</button></li>
+              <li><button onClick={() => setRoute('about')} className="hover:text-primary transition-colors">About Agency</button></li>
               <li><button onClick={() => setRoute('portfolio')} className="hover:text-primary transition-colors">Case Studies</button></li>
-              <li><button onClick={() => setRoute('pricing')} className="hover:text-primary transition-colors">Pricing & 20% Discount</button></li>
+              <li><button onClick={() => setRoute('pricing')} className="hover:text-primary transition-colors">Pricing & ROI</button></li>
               <li><button onClick={() => setRoute('testimonials')} className="hover:text-primary transition-colors">Client Reviews</button></li>
             </ul>
           </div>
@@ -50,50 +50,49 @@ export const Footer = ({ setRoute }) => {
               Capabilities
             </h4>
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Website Development</button></li>
-              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Mobile Apps (Flutter)</button></li>
-              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">E-Commerce & MoMo Payments</button></li>
-              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Brand Identity & Logos</button></li>
-              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">AI & Workflow Automation</button></li>
-              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Cloud & Firebase Systems</button></li>
+              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Web Development</button></li>
+              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Mobile Engineering</button></li>
+              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Web Applications</button></li>
+              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Branding Systems</button></li>
+              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">AI & Automations</button></li>
+              <li><button onClick={() => setRoute('services')} className="hover:text-primary transition-colors">Cloud Architecture</button></li>
             </ul>
           </div>
 
-          {/* Column 3: Contact & Direct Line */}
+          {/* Column 3: Contact & Global Presence */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200 mb-4">
-              Headquarters & Contact
+              Contact
             </h4>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3 flex items-start gap-1.5">
-              <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <span>Commercial Ave, Bamenda, Cameroon</span>
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+              Bamenda, Cameroon
             </p>
-            <div className="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-              <a
-                href="https://wa.me/237651094432?text=Hello%20Amuntum%20Royce,%20I'd%20like%20to%20discuss%20a%20project."
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold hover:underline"
-              >
-                <MessageCircle className="w-4 h-4 fill-current" />
-                <span>WhatsApp: +237 651 094 432</span>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Information and reviews:
+              <br />
+              <a href="mailto:amuntmroyce@gmail.com" className="text-slate-900 dark:text-white font-semibold hover:text-primary">
+                amuntmroyce@gmail.com
               </a>
-              <div className="flex items-center gap-1.5">
-                <Phone className="w-4 h-4 text-primary shrink-0" />
-                <span>MoMo Transfers: +237 651 094 432</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Mail className="w-4 h-4 text-primary shrink-0" />
-                <a href="mailto:amuntumroyce@gmail.com" className="hover:underline">amuntumroyce@gmail.com</a>
-              </div>
-            </div>
+              <br />
+              <span className="block mt-2">Bookings and company:</span>
+              <a href="mailto:amuntumroyce@gmail.com" className="text-slate-900 dark:text-white font-semibold hover:text-primary">
+                amuntumroyce@gmail.com
+              </a>
+            </p>
+            <button
+              onClick={() => setRoute('contact')}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover"
+            >
+              <span>Book a Free Call</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
         </div>
 
         {/* Bottom Strip */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <p>© {new Date().getFullYear()} Royce Digital Solutions (Amuntum Royce Afegnui). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Royce Digital Solutions, owned by Amuntum Royce Afegnui. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <button onClick={() => setRoute('admin')} className="hover:text-accent font-semibold transition-colors">
               Agency Admin Portal
